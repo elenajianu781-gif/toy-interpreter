@@ -1,6 +1,7 @@
 package interpreter.model.adt;
 
 import interpreter.exceptions.ADTException;
+import interpreter.exceptions.MyException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -67,5 +68,43 @@ public class MyDictionaryTest {
         dict.remove("x");
 
         assertFalse(dict.isDefined("x"));
+    }
+
+    @Test
+    void copyReturnsDifferentDictionary() {
+        IDictionary<String, Integer> original = new MyDictionary<>();
+
+        original.put("x", 10);
+
+        IDictionary<String, Integer> copy = original.copy();
+
+        assertNotSame(original, copy);
+    }
+
+    @Test
+    void copyPreservesEntries() throws MyException {
+        IDictionary<String, Integer> original = new MyDictionary<>();
+
+        original.put("x", 10);
+        original.put("y", 20);
+
+        IDictionary<String, Integer> copy = original.copy();
+
+        assertEquals(10, copy.lookup("x"));
+        assertEquals(20, copy.lookup("y"));
+    }
+
+    @Test
+    void modifyingCopyDoesNotAffectOriginal() throws MyException {
+        IDictionary<String, Integer> original = new MyDictionary<>();
+
+        original.put("x", 10);
+
+        IDictionary<String, Integer> copy = original.copy();
+
+        copy.put("x", 99);
+
+        assertEquals(10, original.lookup("x"));
+        assertEquals(99, copy.lookup("x"));
     }
 }
