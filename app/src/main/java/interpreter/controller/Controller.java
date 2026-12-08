@@ -27,17 +27,11 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public PrgState oneStep(PrgState state) throws MyException {
-        var stack = state.getExeStack();
+    public PrgState oneStep(PrgState state)
+            throws MyException {
 
-        if (stack.isEmpty()) {
-            throw new StatementException(
-                    "program state stack is empty"
-            );
-        }
+        state.oneStep();
 
-        IStmt crtStmt = stack.pop();
-        crtStmt.execute(state);
         return state;
     }
 
