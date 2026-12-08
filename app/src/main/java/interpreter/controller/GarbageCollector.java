@@ -54,6 +54,7 @@ public final class GarbageCollector {
 
         return heap.entrySet().stream()
                 .filter(e->reachable.contains(e.getKey()))
-                .collect(Collectors.toMap(Map.Entry::getKey,Map.Entry::getValue));
+                .collect(Collectors.toMap(Map.Entry::getKey,Map.Entry::getValue)); //pastram doar intrarile  din heap ale
+        //caror chei se afla in reachable
     }
 }

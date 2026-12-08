@@ -8,7 +8,7 @@ import interpreter.model.adt.MyStack;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+import java.util.Optional;
 class NopStmtTest {
 
     @Test
@@ -17,10 +17,10 @@ class NopStmtTest {
 
         NopStmt stmt = new NopStmt();
 
-        PrgState result = stmt.execute(state);
+        Optional<PrgState> result = stmt.execute(state);
 
-        assertSame(state, result);
-        assertTrue(state.getSymTable().isDefined("x") == false);
+        assertTrue(result.isEmpty());
+        assertFalse(state.getSymTable().isDefined("x"));
         assertTrue(state.getOut().isEmpty());
     }
 }

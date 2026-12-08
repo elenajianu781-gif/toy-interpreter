@@ -8,11 +8,12 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 
 import java.io.IOException;
+import java.util.Optional;
 
 public record CloseRFileStmt(IExp exp) implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         if (!(exp.eval(state.getSymTable(),state.getHeap())
                 instanceof StringValue fileName)) {
@@ -39,7 +40,7 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
             );
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

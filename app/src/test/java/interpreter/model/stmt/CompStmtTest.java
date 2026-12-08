@@ -28,8 +28,7 @@ class CompStmtTest {
     }
 
     @Test
-    void testReturnsSameState() {
-
+    void testReturnsEmptyOptional() {
         PrgState state = PrgState.of(new NopStmt());
 
         CompStmt stmt = new CompStmt(
@@ -37,7 +36,7 @@ class CompStmtTest {
                 new NopStmt()
         );
 
-        assertSame(state, stmt.execute(state));
+        assertTrue(stmt.execute(state).isEmpty());
     }
 }
 

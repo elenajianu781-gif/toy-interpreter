@@ -6,10 +6,12 @@ import interpreter.model.adt.IDictionary;
 import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 
 public record VarDeclStmt(String name,IType type) implements  IStmt{
     @Override
-    public PrgState execute(PrgState state) throws MyException{
+    public Optional<PrgState> execute(PrgState state) throws MyException{
 
         IDictionary<String,IValue> symTable=state.getSymTable();
 
@@ -18,7 +20,7 @@ public record VarDeclStmt(String name,IType type) implements  IStmt{
         }
         symTable.put(name,type.defaultValue());
 
-        return state;
+        return Optional.empty();
     }
     @Override
     public String toString() {

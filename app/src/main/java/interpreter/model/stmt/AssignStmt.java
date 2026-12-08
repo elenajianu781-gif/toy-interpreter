@@ -7,13 +7,15 @@ import interpreter.model.adt.IHeap;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record AssignStmt(
         String name,
         IExp expression
 ) implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException{
+    public Optional<PrgState> execute(PrgState state) throws MyException{
 
         IDictionary<String, IValue> symTable =
                 state.getSymTable();
@@ -34,7 +36,7 @@ public record AssignStmt(
         }
 
         symTable.update(name,value);
-        return state;
+        return Optional.empty();
     }
     @Override
     public String toString() {

@@ -11,11 +11,12 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 
 import java.io.IOException;
+import java.util.Optional;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         var symTable = state.getSymTable();
         var fileTable = state.getFileTable();
@@ -62,7 +63,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
             );
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override
