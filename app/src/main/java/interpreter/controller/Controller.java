@@ -36,16 +36,16 @@ public class Controller {
     }
 
     public void allStep() throws MyException {
-        PrgState prg = repo.getCrtPrg();
+        PrgState prg = repo.getPrgList().getFirst();
 
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(prg);
         display(prg);
 
         while (!prg.getExeStack().isEmpty()) {
             oneStep(prg);
 
             // Log the state before garbage collection
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
 
             // Remove unreachable heap locations
             prg.getHeap().setContent(
@@ -58,7 +58,7 @@ public class Controller {
             );
 
             // Log the state after garbage collection
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
 
             display(prg);
         }

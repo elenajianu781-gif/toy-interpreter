@@ -99,7 +99,7 @@ class ControllerTest {
 
         controller.allStep();
 
-        PrgState result = repository.getCrtPrg();
+        PrgState result = repository.getPrgList().getFirst();
 
         assertTrue(result.getExeStack().isEmpty());
 
