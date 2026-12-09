@@ -22,11 +22,12 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+import java.util.List;
+import interpreter.model.exp.ReadHeapExp;
 class ControllerTest {
 
 
-    private PrgState runProgram(IStmt program) throws MyException {
+    private PrgState runProgram(IStmt program) throws MyException,InterruptedException {
 
         PrgState state = PrgState.of(program);
 
@@ -79,7 +80,7 @@ class ControllerTest {
 
 
     @Test
-    void testAllStep() throws MyException {
+    void testAllStep() throws MyException,InterruptedException {
 
         IStmt program = new CompStmt(
                 new VarDeclStmt("x", new IntType()),
@@ -132,7 +133,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample1() throws MyException {
+    void testExample1() throws MyException,InterruptedException {
 
         PrgState state = runProgram(Examples.EX1);
 
@@ -146,7 +147,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample2() throws MyException {
+    void testExample2() throws MyException,InterruptedException {
 
         PrgState state = runProgram(Examples.EX2);
 
@@ -160,7 +161,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample3() throws MyException {
+    void testExample3() throws MyException,InterruptedException {
 
         PrgState state = runProgram(Examples.EX3);
 
@@ -265,7 +266,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample6() throws MyException {
+    void testExample6() throws MyException,InterruptedException {
         PrgState state = runProgram(Examples.Ex6);
 
         assertEquals(new RefValue(1, new IntType()),
@@ -275,7 +276,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample7() throws MyException {
+    void testExample7() throws MyException,InterruptedException {
         PrgState state = runProgram(Examples.EX7);
 
         assertEquals(new IntValue(20), state.getOut().get(0));
@@ -283,7 +284,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample8() throws MyException {
+    void testExample8() throws MyException ,InterruptedException{
         PrgState state = runProgram(Examples.EX8);
 
         assertEquals(new IntValue(20), state.getOut().get(0));
@@ -292,7 +293,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample9() throws MyException {
+    void testExample9() throws MyException,InterruptedException {
         PrgState state = runProgram(Examples.EX9);
 
         assertEquals(new IntValue(20), state.getOut().get(0));
@@ -300,7 +301,7 @@ class ControllerTest {
     }
 
     @Test
-    void testExample10() throws MyException {
+    void testExample10() throws MyException,InterruptedException {
         PrgState state = runProgram(Examples.EX10);
 
         assertEquals(5, state.getOut().size());
@@ -311,7 +312,129 @@ class ControllerTest {
         }
     }
 
+    @Test
+    void removeCompletedPrgKeepsOnlyRunningStates()
+            throws MyException {
 
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState completed = PrgState.of(new NopStmt());
+
+        // Complete the second program state
+        completed.oneStep();
+
+        Repository repo = new Repository(
+                running,
+                dir.resolve("scheduler-log.txt").toString()
+        );
+
+        Controller controller = new Controller(repo, false);
+
+        // Filter the program states
+        List<PrgState> result = controller.removeCompletedPrg(
+                List.of(running, completed)
+        );
+
+        assertEquals(1, result.size());
+        assertSame(running, result.getFirst());
+    }
+
+    @Test
+    void schedulerExecutesChildThread()
+            throws MyException, InterruptedException {
+
+        IStmt program = new ForkStmt(
+                new PrintStmt(
+                        new ValueExp(new IntValue(42))
+                )
+        );
+
+        PrgState state = runProgram(program);
+
+        // The child must execute even if the parent has completed
+        assertEquals(1, state.getOut().size());
+
+        assertEquals(
+                new IntValue(42),
+                state.getOut().get(0)
+        );
+
+        assertTrue(state.getExeStack().isEmpty());
+    }
+
+    @Test
+    void schedulerExecutesMultipleChildThreads()
+            throws MyException, InterruptedException {
+
+        IStmt program = new CompStmt(
+                new ForkStmt(
+                        new PrintStmt(
+                                new ValueExp(new IntValue(10))
+                        )
+                ),
+                new ForkStmt(
+                        new PrintStmt(
+                                new ValueExp(new IntValue(20))
+                        )
+                )
+        );
+
+        PrgState state = runProgram(program);
+
+        assertEquals(2, state.getOut().size());
+
+        // Both values must be present
+        var output = List.of(
+                state.getOut().get(0),
+                state.getOut().get(1)
+        );
+
+        assertTrue(output.contains(new IntValue(10)));
+        assertTrue(output.contains(new IntValue(20)));
+    }
+
+    @Test
+    void garbageCollectorKeepsAddressReferencedOnlyByChild()
+            throws MyException, InterruptedException {
+
+        IStmt program = new CompStmt(
+                new VarDeclStmt("a", new RefType(new IntType())),
+
+                new CompStmt(
+                        new NewStmt(
+                                "a",
+                                new ValueExp(new IntValue(42))
+                        ),
+
+                        new CompStmt(
+                                new ForkStmt(
+                                        new CompStmt(
+                                                new NopStmt(),
+                                                new PrintStmt(
+                                                        new ReadHeapExp(
+                                                                new VarExp("a")
+                                                        )
+                                                )
+                                        )
+                                ),
+
+                                new NewStmt(
+                                        "a",
+                                        new ValueExp(new IntValue(99))
+                                )
+                        )
+                )
+        );
+
+        PrgState state = runProgram(program);
+
+        // The child must still be able to read the old address
+        assertEquals(1, state.getOut().size());
+
+        assertEquals(
+                new IntValue(42),
+                state.getOut().get(0)
+        );
+    }
 
 
 }

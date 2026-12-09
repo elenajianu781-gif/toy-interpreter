@@ -1,10 +1,12 @@
 package interpreter.controller;
 
+import interpreter.model.PrgState;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import interpreter.model.adt.IHeap;
 
 public final class GarbageCollector {
     private GarbageCollector() {}
@@ -56,5 +58,26 @@ public final class GarbageCollector {
                 .filter(e->reachable.contains(e.getKey()))
                 .collect(Collectors.toMap(Map.Entry::getKey,Map.Entry::getValue)); //pastram doar intrarile  din heap ale
         //caror chei se afla in reachable
+    }
+
+    private void collectGarbage(List<PrgState> prgList) {
+
+        // Collect the addresses referenced by all active threads
+        Set<Integer> roots = getAddrFromSymTable(
+                prgList.stream()
+                        .flatMap(p -> p.getSymTable()
+                                .toMap()
+                                .values()
+                                .stream())
+                        .toList()
+        );
+
+        // All program states share the same heap
+        IHeap heap = prgList.getFirst().getHeap();
+
+        // Remove unreachable heap locations
+        heap.setContent(
+                safeGarbageCollector(roots, heap.getContent())
+        );
     }
 }
