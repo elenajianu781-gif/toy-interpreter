@@ -31,8 +31,13 @@ public class TextMenu {
             printMenu();
 
             System.out.print("Input the option: ");
-            String option = scanner.nextLine().strip();
 
+            // Stop if no more input is available
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+
+            String option = scanner.nextLine().strip();
             Command command = commands.get(option);
 
             if (command == null) {

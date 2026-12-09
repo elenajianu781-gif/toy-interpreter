@@ -149,8 +149,10 @@ public class Controller {
         prgList.addAll(newPrgList);
 
         // Log all program states after execution
+        // Log and display all program states after execution
         for (PrgState prg : prgList) {
             repo.logPrgStateExec(prg);
+            display(prg);
         }
 
         // Update the repository
