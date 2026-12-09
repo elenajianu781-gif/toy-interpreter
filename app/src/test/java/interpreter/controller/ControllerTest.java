@@ -436,5 +436,32 @@ class ControllerTest {
         );
     }
 
+    @Test
+    void testExample11()
+            throws MyException, InterruptedException {
+
+        PrgState state = runProgram(Examples.EX11);
+
+        // Check the number of printed values
+        assertEquals(4, state.getOut().size());
+
+        // Check the execution output
+        assertEquals(new IntValue(10), state.getOut().get(0));
+        assertEquals(new IntValue(30), state.getOut().get(1));
+        assertEquals(new IntValue(32), state.getOut().get(2));
+        assertEquals(new IntValue(30), state.getOut().get(3));
+
+        // Check the shared heap
+        assertEquals(new IntValue(30), state.getHeap().get(1));
+
+        // The parent's variable must remain unchanged
+        assertEquals(
+                new IntValue(10),
+                state.getSymTable().lookup("v")
+        );
+
+        assertTrue(state.getExeStack().isEmpty());
+    }
+
 
 }
